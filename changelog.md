@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Corrected README typos, token key documentation, and example syntax.
+
 ## [3.3.0] - 2026-09-10
 
 ### Fixed
