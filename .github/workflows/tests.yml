@@ -40,7 +40,7 @@ jobs:
             experimental: true
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # DATABASE SETUP: uncomment if you need to setup a database
       # - name: Setup Database and Fixtures
@@ -50,7 +50,7 @@ jobs:
       #     mysql -u${{ env.DB_USER }} -p${{ env.DB_PASSWORD }} < test-harness/tests/resources/coolblog.sql
 
       - name: Setup Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: "temurin"
           java-version: "21"
@@ -69,7 +69,9 @@ jobs:
           printf "DB_BUNDLENAME=com.mysql.cj\n" >> .env
 
       - name: Setup CommandBox CLI
-        uses: Ortus-Solutions/setup-commandbox@v2.0.1
+        uses: ortus-boxlang/setup-boxlang@main
+        with:
+          legacy-commandbox: true
 
       - name: Install Dependencies
         run: |
@@ -88,16 +90,46 @@ jobs:
           mkdir -p test-harness/tests/results
           box testbox run --verbose outputFile=test-harness/tests/results/test-results outputFormats=json,antjunit
 
-      - name: Publish Test Results
-        uses: EnricoMi/publish-unit-test-result-action@v2
+      # Every spec, its error and stack trace, on the workflow run summary page
+      - name: Publish Test Report
         if: always()
+        uses: dorny/test-reporter@v3
         with:
-          junit_files: test-harness/tests/results/**/*.xml
-          check_name: "${{ matrix.cfengine }} ColdBox ${{ matrix.coldboxVersion }} Test Results"
+          name: "Test Report ${{ matrix.cfengine }} ColdBox ${{ matrix.coldboxVersion }}"
+          path: "test-harness/tests/results/**/*.xml"
+          reporter: java-junit
+          list-suites: all
+          list-tests: failed
+          fail-on-error: false
+          fail-on-empty: false
+
+      # Also print the failed specs at the end of the log, so they are not buried in server output
+      - name: Print Failed Specs
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import glob
+          import xml.etree.ElementTree as ET
+
+          failed = []
+          total = 0
+          for path in glob.glob("test-harness/tests/results/**/*.xml", recursive=True):
+              for case in ET.parse(path).getroot().iter("testcase"):
+                  total += 1
+                  problem = case.find("failure")
+                  if problem is None:
+                      problem = case.find("error")
+                  if problem is not None:
+                      failed.append((case.get("classname"), case.get("name"), problem.get("message") or (problem.text or "").strip()[:500]))
+
+          print(f"{total} specs, {len(failed)} failed")
+          for suite, name, message in failed:
+              print(f"::error title={suite} > {name}::{message}")
+          PY
 
       - name: Upload Test Results to Artifacts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: test-results-${{ matrix.cfengine }}-${{ matrix.coldboxVersion }}
           path: |
@@ -110,7 +142,7 @@ jobs:
 
       - name: Upload Debug Logs To Artifacts
         if: ${{ failure() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Failure Debugging Info - ${{ matrix.cfengine }} - ${{ matrix.coldboxVersion }}
           path: |

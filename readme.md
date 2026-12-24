@@ -30,7 +30,7 @@ Even though every engine offers these functions natively, we have expanded them 
 * Ability to create multiple tokens via unique reference `keys`
 * Auto-verification interceptor that will verify all non-GET operations to ensure a security token is passed via `rc` or headers
 * Auto-sensing of integration testing so the verifier can allow testing calls
-* Token automatic rotation on specific time periods for enhance security
+* Token automatic rotation on specific time periods for enhanced security
 * Helpers to automatically generate hidden fields for the token
 * Automatic generation endpoint that can be used for Ajax applications to request tokens for users
 
@@ -71,7 +71,7 @@ moduleSettings = {
 		// A list of events to exclude from csrf verification, regex allowed: e.g. stripe\..*
 		verifyExcludes : [
 		],
-		// By default, all csrf tokens have a life-span of 30 minutes. After 30 minutes, they expire and we aut-generate new ones.
+		// By default, all csrf tokens have a life-span of 30 minutes. After 30 minutes, they expire and we auto-generate new ones.
 		// If you do not want expiring tokens, then set this value to 0
 		rotationTimeout : 30,
 		// The interval in seconds within which, if a token's expiration is impending, we force generate new token for the user.
@@ -113,8 +113,8 @@ string function csrfToken( string key='', boolean forceNew=false )
 /**
  * Validates the given token against the same stored in the session for a specific key.
  *
- * @token Token that to be validated against the token stored in the session.
- * @key The key against which the token be searched.
+ * @token Token to be validated against the token stored in the session.
+ * @key The key against which the token will be searched.
  *
  * @return Valid or Invalid Token
  */
@@ -137,7 +137,7 @@ string function csrf( string key='', boolean forceNew=false )
  */
 string function csrfField( string key='', boolean forceNew=false )
 /**
- * Clears out all csrf token stored
+ * Clears out all stored CSRF tokens
  */
 function csrfRotate()
 ```
@@ -150,13 +150,13 @@ The module also registers the following mapping in WireBox: `@cbcsrf` so you can
 
 By default, the module is configured to rotate all user csrf tokens **every 30 minutes**.  This means that every token that gets created has a maximum life-span of `{rotationTimeout}` minutes.  If you do NOT want the tokens to EVER expire during the user's logged in session, then use the value of `0` zero.
 
-> It is recommended to rotate your keys often, in case your token get's compromised.
+> It is recommended to rotate your keys often, in case your token gets compromised.
 
 ## Token Rotation
 
 We have provided several methods to rotate or clear out all of a user's tokens.  If you are using `cbAuth` as your module of choice for authentication, then we will listen to logins and logouts and rotate the keys for you if you turn on the `enableAuthTokenRotator` setting.
 
-If you are NOT using `cbAuth` then we recommend you leverage the `csrfRotate()` mixin or the `cbsrf.rotate()` method on the `@cbsrf` model.
+If you are NOT using `cbAuth` then we recommend you leverage the `csrfRotate()` mixin or the `cbcsrf.rotate()` method on the `@cbcsrf` model.
 
 ```js
 function doLogin(){
@@ -185,8 +185,8 @@ component {
     }
 
     any function signUpProcess( event, rc, prc ){
-        // Verify CSFR token from form
-        if( csrfVerify( rc.token ) {
+        // Verify CSRF token from form
+        if( csrfVerify( rc.token ) ) {
             // save form
         } else {
             // Something isn't right
@@ -223,7 +223,7 @@ The verification process is as follows:
 
 Please note that this verifier will check the following locations for the token:
 
-1. The request collection (`rc`) via the `cbcsrf` key
+1. The request collection (`rc`) via the `csrf` key
 2. The request HTTP header (`x-csrf-token`) key
 
 ### Warning
@@ -261,7 +261,7 @@ www.ortussolutions.com
 
 ### HONOR GOES TO GOD ABOVE ALL
 
-Because of His grace, this project exists. If you don't like this, then don't read it, its not for you.
+Because of His grace, this project exists. If you don't like this, then don't read it, it's not for you.
 
 >"Therefore being justified by faith, we have peace with God through our Lord Jesus Christ:
 By whom also we have access by faith into this grace wherein we stand, and rejoice in hope of the glory of God.
