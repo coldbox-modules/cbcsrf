@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- New test report on the workflow run summary, with failed specs printed at the end of the log.
+- CI installs the `box` command with `ortus-boxlang/setup-boxlang`.
 - Updated all GitHub Actions to their latest versions.
 - Replaced the archived S3 sync action with the AWS CLI.
 
